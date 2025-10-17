@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon: E-Commerce & Value Creation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --amazon-orange: #FF9900;
+            --amazon-orange-light: #ffb44c;
+            /* Default to dark theme variables */
+            --bg-start: #0F172A;
+            --bg-end: #1E293B;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --header-bg: rgba(15, 23, 42, 0.7);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --button-group-bg: rgba(0, 0, 0, 0.2);
+            --button-inactive-bg: rgba(255, 255, 255, 0.05);
+            --button-inactive-text: #94A3B8;
+            --table-header-bg: rgba(255,255,255,0.05);
+            --table-sticky-bg: #1E293B;
+            --table-sticky-header-bg: #293548;
+            --modal-bg: #1E293B;
+        }
+
+        body.light-mode {
+            --bg-start: #FFFFFF;
+            --bg-end: #F1F5F9;
+            --text-primary: #1E293B;
+            --text-secondary: #475569;
+            --header-bg: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(0, 0, 0, 0.1);
+            --button-group-bg: rgba(0, 0, 0, 0.05);
+            --button-inactive-bg: rgba(0, 0, 0, 0.05);
+            --button-inactive-text: #475569;
+            --table-header-bg: rgba(0,0,0,0.03);
+            --table-sticky-bg: #FFFFFF;
+            --table-sticky-header-bg: #F8FAFC;
+            --modal-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Manrope', 'Amazon Ember', sans-serif;
+            background-color: var(--bg-start);
+            background-image: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .header-glass {
+            background-color: var(--header-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--card-border);
+        }
+        .nav-link { position: relative; transition: color 0.3s; color: var(--text-secondary); }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -6px; left: 50%; transform: translateX(-50%); background-image: linear-gradient(to right, var(--amazon-orange-light), var(--amazon-orange)); transition: width 0.3s ease-in-out; }
+        .nav-link:hover, .nav-link.active { color: var(--text-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .card-glass {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 1.5rem; /* 24px */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+        }
+        body.light-mode .card-glass { box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
+        .card-glass:hover { transform: translateY(-8px); box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3); }
+        body.light-mode .card-glass:hover { box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.15); }
+        .interactive-card:hover { cursor: pointer; border-color: var(--amazon-orange); }
+        .section-title {
+            background-image: linear-gradient(120deg, var(--amazon-orange-light), var(--amazon-orange));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        body.light-mode .section-title {
+            background-image: linear-gradient(120deg, #1e3a8a, #3b82f6);
+        }
+        .chart-container { position: relative; width: 100%; max-width: 1000px; margin-left: auto; margin-right: auto; height: 500px; max-height: 60vh; }
+        .chart-container-modal { position: relative; width: 100%; height: auto; }
+        .chart-canvas:hover { cursor: pointer; }
+        .modal { transition: opacity 0.3s ease; }
+        .modal-bright {
+            background-color: var(--modal-bg);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+        }
+        .source-link { text-decoration: underline; color: #60a5fa; font-size: 0.875rem; transition: color 0.2s; }
+        .source-link:hover { color: #93c5fd; }
+        .analysis-box { background-color: rgba(15, 23, 42, 0.8); border-left: 4px solid var(--amazon-orange); }
+        body.light-mode .analysis-box { background-color: #f8fafc; }
+        .button-group { background-color: var(--button-group-bg); }
+        .button-group button.active { background-image: linear-gradient(to right, var(--amazon-orange-light), var(--amazon-orange)); color: var(--bg-start); font-weight: 700; }
+        .button-group button { background-color: var(--button-inactive-bg); color: var(--button-inactive-text); }
+        .data-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        .data-table th, .data-table td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--card-border); white-space: nowrap; }
+        .data-table th { background-color: var(--table-header-bg); font-weight: 600; }
+        .data-table td:first-child, .data-table th:first-child { position: sticky; left: 0; background-color: var(--table-sticky-bg); z-index: 10; font-weight: 600; }
+        .data-table th:first-child { z-index: 20; background-color: var(--table-sticky-header-bg); }
+        .data-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Header & Navigation -->
+    <header class="header-glass sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+             <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/10 border border-white/20">
+                    <!-- START: Replace this SVG code with your logo's SVG -->
+                    <svg class="w-8 h-8 text-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                       <path d="M21.004 13.623a.75.75 0 00-1.06-1.06 11.316 11.316 0 01-15.888 0 .75.75 0 00-1.06 1.06 12.816 12.816 0 0017.989 0zM15.42 12.185a.75.75 0 01-1.06 0l-1.928-1.928a.25.25 0 00-.354 0L10.15 12.185a.75.75 0 01-1.06-1.06l1.928-1.928a1.75 1.75 0 012.474 0l1.928 1.928a.75.75 0 010 1.06z"></path>
+                    <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="100%" viewBox="0 0 225 225" enable-background="new 0 0 225 225" xml:space="preserve">
+<path fill="#FEFEFD" opacity="1.000000" stroke="none" 
+	d="
+M123.000000,226.000000 
+	C82.000000,226.000000 41.500004,226.000000 1.000005,226.000000 
+	C1.000004,151.000000 1.000004,76.000015 1.000002,1.000015 
+	C75.999992,1.000010 150.999985,1.000010 225.999969,1.000005 
+	C225.999985,75.999985 225.999985,150.999969 226.000000,225.999969 
+	C191.833328,226.000000 157.666672,226.000000 123.000000,226.000000 
+M153.372437,164.936493 
+	C158.279617,160.690231 163.193420,156.451584 168.092300,152.195770 
+	C173.992310,147.070267 174.326859,145.537247 169.422836,139.426880 
+	C163.407928,131.932327 160.830948,123.612450 160.969818,114.001465 
+	C161.246597,94.842369 161.330658,75.669228 160.912582,56.514584 
+	C160.510864,38.110329 152.667374,24.195156 134.606964,17.560484 
+	C114.737839,10.261364 94.895470,10.819970 75.293152,18.587065 
+	C59.777836,24.734753 50.255333,36.189026 46.320564,52.365696 
+	C44.953789,57.984818 46.427116,60.152039 52.089699,60.751083 
+	C59.042801,61.486656 65.993912,62.241238 72.944641,62.998997 
+	C79.086052,63.668526 80.354797,62.916367 81.821472,57.092243 
+	C83.256310,51.394562 86.620865,47.282021 91.697510,44.543987 
+	C103.966896,37.926609 118.935371,42.925190 121.406143,54.823200 
+	C122.565407,60.405643 122.275368,66.289047 122.660767,72.328148 
+	C119.885193,72.612877 117.900398,72.702736 115.956802,73.034164 
+	C102.548615,75.320602 88.742149,76.318115 75.826721,80.241623 
+	C43.486786,90.066032 35.394272,120.579735 44.981380,146.518005 
+	C47.202984,152.528625 52.142097,158.301743 57.286755,162.320023 
+	C72.224640,173.987396 100.612312,172.418533 116.708061,159.878159 
+	C120.477806,156.941086 123.987572,153.670364 127.472221,150.677460 
+	C131.633484,155.484940 135.547195,160.443466 139.923920,164.952591 
+	C145.440399,170.635941 146.836792,170.514862 153.372437,164.936493 
+M104.487076,203.079025 
+	C122.548737,203.216385 139.710083,198.926758 156.240540,192.060699 
+	C170.783295,186.020279 183.990097,177.725632 195.221222,166.587234 
+	C196.577164,165.242493 197.912659,162.168472 197.274963,160.868546 
+	C195.830872,157.924820 193.407806,159.886078 191.406021,161.079910 
+	C165.153809,176.735886 137.006500,185.903488 106.249893,187.232941 
+	C83.900902,188.198990 62.187885,185.476868 40.993786,178.615250 
+	C33.420441,176.163376 26.132736,172.835266 18.676497,170.007721 
+	C17.780647,169.667999 16.644785,169.961197 15.620167,169.961044 
+	C15.931654,170.975525 16.088011,172.079697 16.605576,172.975052 
+	C16.992971,173.645203 17.827450,174.071152 18.494101,174.563538 
+	C43.756042,193.221924 71.996071,203.021469 104.487076,203.079025 
+M182.196701,153.684189 
+	C186.091980,152.869080 189.955185,151.818130 193.888565,151.283203 
+	C205.567947,149.694809 207.312241,151.390717 205.764404,163.022079 
+	C204.920609,169.362976 203.615646,175.642502 202.229874,183.610199 
+	C204.308868,181.814133 205.485336,181.140808 206.189377,180.136353 
+	C213.078247,170.307846 215.196655,159.264389 214.218185,147.495178 
+	C213.968445,144.491440 212.401733,142.699951 209.201675,142.325363 
+	C198.329117,141.052658 188.430588,143.291550 179.823975,150.267609 
+	C178.924500,150.996674 178.355850,152.133911 177.624725,153.093582 
+	C178.387543,153.655777 178.644882,154.005463 178.904587,154.007202 
+	C179.725296,154.012772 180.546860,153.888092 182.196701,153.684189 
+z"/>
+<path fill="#030303" opacity="1.000000" stroke="none" 
+	d="
+M153.091339,165.165039 
+	C146.836792,170.514862 145.440399,170.635941 139.923920,164.952591 
+	C135.547195,160.443466 131.633484,155.484940 127.472221,150.677460 
+	C123.987572,153.670364 120.477806,156.941086 116.708061,159.878159 
+	C100.612312,172.418533 72.224640,173.987396 57.286755,162.320023 
+	C52.142097,158.301743 47.202984,152.528625 44.981380,146.518005 
+	C35.394272,120.579735 43.486786,90.066032 75.826721,80.241623 
+	C88.742149,76.318115 102.548615,75.320602 115.956802,73.034164 
+	C117.900398,72.702736 119.885193,72.612877 122.660767,72.328148 
+	C122.275368,66.289047 122.565407,60.405643 121.406143,54.823200 
+	C118.935371,42.925190 103.966896,37.926609 91.697510,44.543987 
+	C86.620865,47.282021 83.256310,51.394562 81.821472,57.092243 
+	C80.354797,62.916367 79.086052,63.668526 72.944641,62.998997 
+	C65.993912,62.241238 59.042801,61.486656 52.089699,60.751083 
+	C46.427116,60.152039 44.953789,57.984818 46.320564,52.365696 
+	C50.255333,36.189026 59.777836,24.734753 75.293152,18.587065 
+	C94.895470,10.819970 114.737839,10.261364 134.606964,17.560484 
+	C152.667374,24.195156 160.510864,38.110329 160.912582,56.514584 
+	C161.330658,75.669228 161.246597,94.842369 160.969818,114.001465 
+	C160.830948,123.612450 163.407928,131.932327 169.422836,139.426880 
+	C174.326859,145.537247 173.992310,147.070267 168.092300,152.195770 
+	C163.193420,156.451584 158.279617,160.690231 153.091339,165.165039 
+M88.379768,103.887108 
+	C83.108765,108.794594 81.574226,115.214325 81.411392,122.014618 
+	C81.082291,135.758011 90.048622,144.392944 101.970451,141.780441 
+	C108.075882,140.442520 112.629814,136.701813 116.078629,131.458527 
+	C123.546669,120.104691 122.406212,107.461716 122.237839,94.574181 
+	C110.183411,95.169861 98.493523,95.214775 88.379768,103.887108 
+z"/>
+<path fill="#FC9C08" opacity="1.000000" stroke="none" 
+	d="
+M103.990387,203.101303 
+	C71.996071,203.021469 43.756042,193.221924 18.494101,174.563538 
+	C17.827450,174.071152 16.992971,173.645203 16.605576,172.975052 
+	C16.088011,172.079697 15.931654,170.975525 15.620167,169.961044 
+	C16.644785,169.961197 17.780647,169.667999 18.676497,170.007721 
+	C26.132736,172.835266 33.420441,176.163376 40.993786,178.615250 
+	C62.187885,185.476868 83.900902,188.198990 106.249893,187.232941 
+	C137.006500,185.903488 165.153809,176.735886 191.406021,161.079910 
+	C193.407806,159.886078 195.830872,157.924820 197.274963,160.868546 
+	C197.912659,162.168472 196.577164,165.242493 195.221222,166.587234 
+	C183.990097,177.725632 170.783295,186.020279 156.240540,192.060699 
+	C139.710083,198.926758 122.548737,203.216385 103.990387,203.101303 
+z"/>
+<path fill="#FB9D0F" opacity="1.000000" stroke="none" 
+	d="
+M181.782410,153.748993 
+	C180.546860,153.888092 179.725296,154.012772 178.904587,154.007202 
+	C178.644882,154.005463 178.387543,153.655777 177.624725,153.093582 
+	C178.355850,152.133911 178.924500,150.996674 179.823975,150.267609 
+	C188.430588,143.291550 198.329117,141.052658 209.201675,142.325363 
+	C212.401733,142.699951 213.968445,144.491440 214.218185,147.495178 
+	C215.196655,159.264389 213.078247,170.307846 206.189377,180.136353 
+	C205.485336,181.140808 204.308868,181.814133 202.229874,183.610199 
+	C203.615646,175.642502 204.920609,169.362976 205.764404,163.022079 
+	C207.312241,151.390717 205.567947,149.694809 193.888565,151.283203 
+	C189.955185,151.818130 186.091980,152.869080 181.782410,153.748993 
+z"/>
+<path fill="#FCFCFC" opacity="1.000000" stroke="none" 
+	d="
+M88.644806,103.641045 
+	C98.493523,95.214775 110.183411,95.169861 122.237839,94.574181 
+	C122.406212,107.461716 123.546669,120.104691 116.078629,131.458527 
+	C112.629814,136.701813 108.075882,140.442520 101.970451,141.780441 
+	C90.048622,144.392944 81.082291,135.758011 81.411392,122.014618 
+	C81.574226,115.214325 83.108765,108.794594 88.644806,103.641045 
+z"/>
+</svg>
+                    <!-- END: Replace SVG code -->
+                </div>
+                <h1 class="text-2xl font-extrabold text-primary">Amazon Analysis</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#introduction" class="nav-link font-semibold pb-2">Introduction</a>
+                <a href="#advantage" class="nav-link font-semibold pb-2">Advantage</a>
+                <a href="#ecosystem" class="nav-link font-semibold pb-2">Ecosystem</a>
+                <a href="#priorities" class="nav-link font-semibold pb-2">Priorities</a>
+                <a href="#financials" class="nav-link font-semibold pb-2">Financials</a>
+                <a href="#ccc" class="nav-link font-semibold pb-2">CCC Analysis</a>
+                <a href="#technology" class="nav-link font-semibold pb-2">Technology</a>
+                <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center text-primary bg-white/10 hover:bg-white/20 transition-colors">
+                    <svg id="theme-icon-sun" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="theme-icon-moon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden text-primary focus:outline-none"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg></button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4"><a href="#introduction" class="block py-2 nav-link font-semibold">Introduction</a><a href="#advantage" class="block py-2 nav-link font-semibold">Advantage</a><a href="#ecosystem" class="block py-2 nav-link font-semibold">Ecosystem</a><a href="#priorities" class="block py-2 nav-link font-semibold">Priorities</a><a href="#financials" class="block py-2 nav-link font-semibold">Financials</a><a href="#ccc" class="block py-2 nav-link font-semibold">CCC Analysis</a><a href="#technology" class="block py-2 nav-link font-semibold">Technology</a></div>
+    </header>
+
+    <main class="container mx-auto px-6 py-16">
+        <!-- Section 1: Introduction -->
+        <section id="introduction" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">Earth's most customer-centric company</h2>
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-12 leading-relaxed">
+                <span class="section-title">A pioneer that reshaped global commerce and the undisputed leader in cloud computing.</span>
+            </p>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
+                <div class="card-glass p-6 text-center">
+                    <h3 class="text-lg font-semibold text-secondary">E-Commerce Dominance</h3>
+                    <p class="text-4xl font-bold section-title">~40%</p>
+                    <p class="text-secondary">of the US E-Commerce Market</p>
+                </div>
+                <div class="card-glass p-6 text-center">
+                    <h3 class="text-lg font-semibold text-secondary">Cloud Leadership</h3>
+                    <p class="text-4xl font-bold section-title">~31%</p>
+                    <p class="text-secondary">Market share, more than next two competitors combined</p>
+                </div>
+            </div>
+            <p class="text-center text-sm text-secondary -mt-8 mb-12">Source: Statista, Synergy Research Group (2024 data)</p>
+
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-12 leading-relaxed">
+                Founded by Jeff Bezos in 1994, Amazon's story is one of relentless evolution. What began as a simple online bookstore was driven by a foundational philosophy of <strong>customer obsession</strong> and <strong>long-term thinking</strong>. This core mission fueled a logical, step-by-step expansion that has fundamentally reshaped global commerce and technology.
+            </p>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <div class="text-center p-4"><p class="font-bold text-primary">Humble<br>Bookstore</p></div>
+                <div class="text-secondary transform rotate-90 md:rotate-0"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                <div class="text-center p-4"><p class="font-bold text-primary">Diversified<br>Retailer</p></div>
+                <div class="text-secondary transform rotate-90 md:rotate-0"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                <div class="text-center p-4"><p class="font-bold text-primary">Logistics & Tech<br>Powerhouse</p></div>
+                <div class="text-secondary transform rotate-90 md:rotate-0"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></div>
+                 <div class="text-center p-4"><p class="font-bold section-title">Global<br>Ecosystem</p></div>
+            </div>
+
+        </section>
+
+        <!-- Section 2: Competitive Advantage & Growth Engine -->
+        <section id="advantage" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">Competitive Advantage & Growth Engine</h2>
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-16 leading-relaxed">Amazon's dominance is built on foundational principles and interconnected strategic advantages that create a <strong>formidable competitive moat</strong> and a <strong>self-reinforcing growth engine</strong>.</p>
+            
+            <div>
+                <h3 class="text-3xl font-bold text-center mb-8 text-primary">Key Differentiators (Evidence-Based)</h3>
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="card-glass p-8"><h4 class="text-2xl font-bold mb-3 text-primary">Customer Obsession</h4><ul class="list-disc pl-5 space-y-2 text-secondary"><li>Pioneered features like <strong>1-Click ordering</strong> (patented 1999) and customer reviews, building early trust.</li><li>Recommendation engine is estimated to drive <strong>~35% of consumer purchases</strong>.</li></ul></div>
+                    <div class="card-glass p-8"><h4 class="text-2xl font-bold mb-3 text-primary">Long-Term Thinking</h4><ul class="list-disc pl-5 space-y-2 text-secondary"><li>Operated at near-zero or negative net income for years to prioritize growth, a strategy Jeff Bezos called <strong>"Get Big Fast."</strong></li><li>AWS was launched in 2006; it took nearly a decade to become a significant profit contributor, showcasing <strong>patient capital investment</strong>.</li></ul></div>
+                    <div class="card-glass p-8"><h4 class="text-2xl font-bold mb-3 text-primary">The Prime Ecosystem</h4><ul class="list-disc pl-5 space-y-2 text-secondary"><li>Grew from a shipping program to over <strong>200 million members</strong> globally.</li><li>Prime members spend an average of <strong>$1,400 per year</strong>, compared to $600 for non-members, creating a powerful <strong>loyalty flywheel</strong>.</li></ul></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Amazon Ecosystem -->
+        <section id="ecosystem" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">The Amazon Ecosystem</h2>
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-16 leading-relaxed">
+                Amazon is more than a retailer; it's an <strong>interconnected ecosystem</strong> of services, platforms, and products that create a <strong>powerful flywheel</strong>, constantly drawing users deeper into its world and reinforcing its competitive advantages.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">E-commerce & Retail</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon.com</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Whole Foods</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Zappos</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Fresh</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Go</span>
+                    </div>
+                </div>
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">Cloud Computing</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">AWS</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">S3</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">EC2</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Lightsail</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Bedrock</span>
+                    </div>
+                </div>
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">Media & Entertainment</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Prime Video</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Twitch</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Audible</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Music</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">IMDb</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Goodreads</span>
+                    </div>
+                </div>
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">Smart Devices & Services</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Echo & Alexa</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Kindle</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Fire TV / Tablet</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Ring</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Blink</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Eero</span>
+                    </div>
+                </div>
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">Subscriptions</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Prime</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Kindle Unlimited</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Music Unlimited</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Subscribe & Save</span>
+                    </div>
+                </div>
+                <div class="card-glass p-8">
+                    <h3 class="text-2xl font-bold text-primary mb-4">Advertising & Seller Services</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Advertising</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Fulfillment by Amazon</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Logistics</span>
+                        <span class="bg-white/10 text-secondary text-sm font-medium px-3 py-1 rounded-full">Amazon Business</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 3: Capital & Revenue Priorities -->
+        <section id="priorities" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">Strategic Priorities: A 20-Year View</h2>
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-16 leading-relaxed">A company's strategy is revealed by <strong>where it invests its capital</strong> and how it generates revenue. This long-term view shows a clear transformation: from a pure online retailer to a diversified tech giant where <strong>high-margin services</strong> like AWS and Advertising are the primary profit and growth engines.</p>
+            
+            <div class="card-glass p-8 md:p-12 space-y-10">
+                 <div class="grid lg:grid-cols-2 gap-12">
+                    <div>
+                         <h3 class="text-2xl font-bold text-center mb-6 text-primary">Capital Expenditure Mix Trend</h3>
+                         <div class="chart-container h-80"><canvas id="capexTrendChart"></canvas></div>
+                    </div>
+                     <div>
+                         <h3 class="text-2xl font-bold text-center mb-6 text-primary">Overall Revenue Mix Trend</h3>
+                         <div class="chart-container h-80"><canvas id="revenueMixChart"></canvas></div>
+                    </div>
+                 </div>
+                 <div class="text-center">
+                     <button id="viewTrendAnalysisBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full transition-transform transform hover:scale-105">View General Trend Analysis</button>
+                     <button id="viewRetailDeepDiveBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full transition-transform transform hover:scale-105">Deep Dive into Retail Mix</button>
+                 </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Financial Analysis -->
+        <section id="financials" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">Financial Deep Dive: Eras of Growth</h2>
+            <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-16 leading-relaxed">Amazon's financial history can be understood in distinct strategic phases. Use the toggle to switch between the full historical view showing this evolution and a detailed quarterly view focusing on recent performance.</p>
+            <div class="card-glass p-8">
+                 <div class="flex justify-center mb-8">
+                     <div class="button-group inline-flex rounded-full shadow-inner p-1">
+                        <button id="showFullHistoryBtn" class="px-6 py-2 text-sm font-medium rounded-full transition-all duration-300 active">Full History (Since IPO)</button>
+                        <button id="showQuarterlyBtn" class="px-6 py-2 text-sm font-medium rounded-full transition-all duration-300">Recent Quarters</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="chart-container h-[400px]"><canvas id="revenueChart"></canvas></div>
+                    <div class="chart-container h-[400px]"><canvas id="netIncomeChart"></canvas></div>
+                </div>
+                <div class="chart-container h-[400px]"><canvas id="stockPriceChart"></canvas></div>
+                <div id="financials-analysis-box" class="mt-12 space-y-8">
+                    <!-- Analysis content will be injected by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: CCC Analysis -->
+        <section id="ccc" class="mb-32 scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">The Cash Conversion Cycle</h2>
+             <p class="text-center text-xl text-secondary max-w-4xl mx-auto mb-8 leading-relaxed">Amazon's negative CCC creates an <strong>interest-free loan from suppliers</strong> to fund growth. <br><strong class="section-title !text-lg">Click a data point for yearly analysis. Double-click a button below to magnify all raw data.</strong></p>
+            <p class="text-center text-2xl font-bold text-primary mb-16">CCC = DIO + DSO - DPO</p>
+            <div class="card-glass p-8">
+                 <div class="flex justify-center mb-8">
+                    <div class="button-group inline-flex rounded-full shadow-inner p-1">
+                        <button id="showAmazonCCCBtn" class="px-6 py-2 text-sm font-medium rounded-full transition-all duration-300 active">Amazon CCC</button>
+                        <button id="showCompetitorCCCBtn" class="px-6 py-2 text-sm font-medium rounded-full transition-all duration-300">Compare CCC</button>
+                    </div>
+                </div>
+                <div class="chart-container" id="cccChartContainer"><canvas id="cccChart" class="chart-canvas"></canvas></div>
+                <div id="ccc-analysis-box" class="mt-8 p-6 rounded-xl analysis-box hidden"></div>
+                <div id="ccc-comparison-analysis-box" class="mt-8 p-6 rounded-xl analysis-box hidden">
+                    <h4 class="font-bold text-lg text-primary">Competitor CCC Analysis</h4>
+                    <ul class="list-disc pl-5 space-y-4 text-secondary mt-2">
+                        <li><strong class="text-primary">Walmart:</strong> Consistently maintains a <strong>small, positive CCC</strong>. This reflects a traditional, highly efficient retail model: inventory is sold quickly, but suppliers are paid on a standard, slightly shorter cycle. It is a master of logistics but does not use its supply chain for financing to the same extent as Amazon.</li>
+                        <li>
+                            <strong class="text-primary">Alibaba:</strong> Operates a powerful marketplace model that, like Amazon's, results in a negative CCC. The <strong>dramatic increase in negative CCC in 2024-2025</strong> isn't just a trend; it's the result of a deliberate strategy amplifying its core advantages:
+                            <ul class="list-disc pl-5 mt-2 space-y-1">
+                                <li><strong>Massive DPO Leverage:</strong> By integrating its financial arm (Ant Group/Alipay), Alibaba can hold payments to its millions of merchants for longer periods, creating a vast pool of working capital. This is the primary driver of its huge DPO.</li>
+                                <li><strong>Asset-Light Model:</strong> Unlike Amazon, which owns vast inventory, Alibaba's marketplace and Cainiao logistics network are largely asset-light, coordinating third parties. This keeps its Days Inventory Outstanding (DIO) extremely low.</li>
+                                <li><strong>Result:</strong> The combination of an enormous DPO and a minimal DIO creates one of the most efficient cash-generating engines in global commerce.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="text-center mt-6 text-sm text-secondary">Note: Data is calculated from corporate SEC filings. See References for details.</div>
+            </div>
+        </section>
+
+        <!-- Section 6: Technology & Innovation -->
+        <section id="technology" class="scroll-mt-24">
+            <h2 class="text-5xl font-extrabold text-center mb-6 tracking-tight section-title">The Innovation Engine</h2>
+            <p class="text-center text-xl text-secondary max-w-3xl mx-auto mb-16 leading-relaxed">Innovation at Amazon is guided by its "<strong>Day 1</strong>" philosophy. Below are key areas where this is creating the future, backed by measurable impact.</p>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div data-modal-target="innovation-ai" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">Artificial Intelligence & ML</h3><p class="text-secondary leading-relaxed">The core intelligence layer, driving personalization, efficiency, and new product categories.</p></div>
+                <div data-modal-target="innovation-robotics" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">Robotics & Automation</h3><p class="text-secondary leading-relaxed">Redefining logistics and fulfillment to enable unprecedented speed and scale.</p></div>
+                <div data-modal-target="innovation-aws" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">AWS & Serverless</h3><p class="text-secondary leading-relaxed">Continuously lowering the barrier to innovation for millions of developers and businesses.</p></div>
+                <div data-modal-target="innovation-delivery" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">Prime Air & Last-Mile</h3><p class="text-secondary leading-relaxed">Solving the final, most complex piece of the delivery puzzle with future-facing technology.</p></div>
+                <div data-modal-target="innovation-genai" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">Generative AI</h3><p class="text-secondary leading-relaxed">The next major technological shift, with massive investment to lead in both infrastructure and application.</p></div>
+                <div data-modal-target="innovation-trends" class="card-glass interactive-card p-8"><h3 class="text-2xl font-bold text-primary mb-3">Trend: 2025-2026</h3><p class="text-secondary leading-relaxed">Deepening AI integration, expanding international markets, and pushing into new verticals like healthcare and satellite internet.</p></div>
+            </div>
+             <div class="text-center mt-12 text-sm text-secondary">Note: Innovation examples are sourced from corporate news. See References for details.</div>
+        </section>
+    </main>
+    
+    <footer class="bg-black/50 text-white mt-32">
+        <div class="container mx-auto px-6 py-10 text-center md:text-left">
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-4">References</h3>
+                <div class="text-sm text-gray-300 space-y-3">
+                    <p>Amazon.com, Inc. (n.d.). *Innovation at Amazon*. About Amazon. Retrieved October 16, 2025, from https://www.aboutamazon.com/news/innovation-at-amazon</p>
+                    <p>Finviz. (n.d.). *AMZN Amazon.com, Inc. Stock Quote*. Retrieved October 16, 2025, from https://finviz.com/quote.ashx?t=AMZN</p>
+                    <p>Google Finance. (n.d.). *Amazon.com, Inc. (AMZN) Stock Price & News*. Retrieved October 16, 2025, from https://www.google.com/finance/quote/AMZN:NASDAQ</p>
+                    <p>Statista. (2025). *E-commerce market share of Amazon in the United States*. Retrieved October 16, 2025, from https://www.statista.com</p>
+                    <p>Synergy Research Group. (2025). *Cloud Provider Market Share*. Retrieved October 16, 2025, from https://www.srgresearch.com</p>
+                    <p>U.S. Securities and Exchange Commission. (n.d.). *EDGAR company filings*. Retrieved October 16, 2025, from https://www.sec.gov/edgar/searchedgar/companysearch (Financial data for Amazon, Walmart, and Alibaba was calculated from historical 10-K reports accessed via this database.)</p>
+                    <p>Yahoo Finance. (n.d.). *Amazon.com, Inc. (AMZN) Stock Price, News, Quote & History*. Retrieved October 16, 2025, from https://finance.yahoo.com/quote/AMZN</p>
+                </div>
+            </div>
+            <hr class="border-gray-700 my-8">
+            <p class="text-center font-bold">MBA Presentation | E-Commerce and Value Creation</p>
+            <p class="text-center text-lg mt-4">Analysis by Nguyen Le</p>
+            <p class="text-center text-sm text-gray-400 mt-2">This is a simulated report for academic purposes. Data from 2024 onward includes projections based on market consensus.</p>
+        </div>
+    </footer>
+
+    <!-- Chart Modal -->
+    <div id="chartModal" class="modal fixed inset-0 bg-black bg-opacity-80 z-[100] hidden items-center justify-center p-4"><div class="modal-bright w-full max-w-7xl max-h-[90vh] overflow-y-auto transform transition-all" id="modal-content"><div class="p-8"><div class="flex justify-between items-center mb-6"><h2 id="modal-title" class="text-3xl font-bold text-primary">Magnified View</h2><button id="closeChartModalBtn" class="text-gray-400 hover:text-primary text-4xl font-light">&times;</button></div><div id="modal-analysis-content" class="mt-8 prose-lg max-w-none prose-p:text-secondary prose-li:text-secondary prose-headings:text-primary"></div><div class="chart-container-modal mt-8"><canvas id="modalChartCanvas"></canvas></div></div></div></div>
+    <!-- Deep Dive Modal -->
+    <div id="deepDiveModal" class="modal fixed inset-0 bg-black bg-opacity-80 z-[100] hidden items-center justify-center p-4"><div class="modal-bright w-full max-w-3xl max-h-[90vh] overflow-y-auto transform transition-all"><div class="p-8"><div class="flex justify-between items-center mb-6"><h2 id="deepDiveModalTitle" class="text-3xl font-bold text-primary">Deep Dive</h2><button id="closeDeepDiveModalBtn" class="text-gray-400 hover:text-primary text-4xl font-light">&times;</button></div><div id="deepDiveModalContent" class="prose-lg max-w-none prose-p:text-secondary prose-headings:font-bold prose-headings:text-primary prose-a:text-blue-400"></div></div></div></div>
+    <!-- Retail Deep Dive Modal -->
+    <div id="retailDeepDiveModal" class="modal fixed inset-0 bg-black bg-opacity-80 z-[100] hidden items-center justify-center p-4"><div class="modal-bright w-full max-w-4xl max-h-[90vh] overflow-y-auto transform transition-all"><div class="p-8"><div class="flex justify-between items-center mb-6"><h2 id="retailDeepDiveModalTitle" class="text-3xl font-bold text-primary">Deep Dive: Granular Retail Revenue Mix</h2><button id="closeRetailDeepDiveModalBtn" class="text-gray-400 hover:text-primary text-4xl font-light">&times;</button></div><div id="retailDeepDiveModalContent" class="prose-lg max-w-none"></div></div></div></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // --- THEME SWITCHER LOGIC ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const sunIcon = document.getElementById('theme-icon-sun');
+    const moonIcon = document.getElementById('theme-icon-moon');
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+
+    function applyTheme(theme) {
+        if (theme === 'light') {
+            document.body.classList.add('light-mode');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        } else {
+            document.body.classList.remove('light-mode');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        }
+        setChartDefaults(theme);
+        // We need to re-render all charts after theme change
+        renderAllCharts();
+    }
+
+    themeToggle.addEventListener('click', () => {
+        currentTheme = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+        localStorage.setItem('theme', currentTheme);
+        applyTheme(currentTheme);
+    });
+
+    // --- Basic UI Setup ---
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === entry.target.id) link.classList.add('active');
+                });
+            }
+        });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    sections.forEach(section => observer.observe(section));
+
+    // Data Objects
+    const financialsData = { 
+        years: ['1997', '1998', '1999', '2000', '2001', '2002', '2003', '2004', '2005', '2006', '2007', '2008', '2009', '2010', '2011', '2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025(P)'],
+        revenue: [0.148, 0.610, 1.64, 2.76, 3.12, 3.93, 5.26, 6.92, 8.49, 10.71, 14.84, 19.17, 24.51, 34.20, 48.08, 61.09, 74.45, 88.99, 107.01, 135.99, 177.87, 232.89, 280.52, 386.06, 469.82, 513.98, 574.78, 638.0, 705.0],
+        netIncome: [-0.028, -0.124, -0.720, -1.41, -0.567, -0.149, 0.035, 0.588, 0.359, 0.190, 0.476, 0.645, 0.902, 1.15, 0.631, -0.039, 0.274, -0.241, 0.596, 2.37, 3.03, 10.07, 11.59, 21.33, 33.36, -2.72, 30.43, 37.8, 44.1],
+        stockPrice: [0.08, 1.21, 5.39, 1.99, 0.54, 0.94, 2.62, 2.19, 2.37, 1.94, 4.70, 2.57, 6.74, 9.00, 8.65, 12.54, 19.94, 15.52, 33.79, 37.49, 58.47, 75.10, 92.39, 162.88, 169.10, 84.00, 151.94, 215.57, 235.45]
+    };
+     const financialsQuarterlyData = {
+        quarters: ['Q1 \'24', 'Q2 \'24', 'Q3 \'24', 'Q4 \'24', 'Q1 \'25', 'Q2 \'25', 'Q3 \'25', 'Q4 \'25(F)'],
+        revenue: [143.3, 148.0, 155.5, 185.2, 160.5, 165.8, 172.1, 200.5],
+        netIncome: [10.4, 9.5, 9.2, 11.5, 12.0, 11.2, 11.8, 14.1],
+        stockPrice: [180.38, 189.08, 215.57, 220.10, 225.50, 230.20, 235.45, null]
+    };
+    
+    // --- CORRECTED CCC DATA ---
+    // Source: Raw data provided by user, sourced from SEC 10-K filings.
+    // Calculations performed based on standard formulas.
+    const cccRawData = {
+        amazon: {
+            revenue: [107.01, 135.99, 177.87, 232.89, 280.52, 386.06, 469.82, 513.98, 574.78, 638.0, 705.0],
+            cogs: [71.65, 91.32, 111.94, 139.34, 165.73, 222.18, 272.34, 301.12, 321.87, 350.9, 380.7],
+            avg_inventory: [9.89, 11.08, 15.65, 19.67, 24.23, 29.11, 29.13, 34.72, 35.61, 36.5, 38.4],
+            avg_receivables: [6.24, 7.69, 9.77, 14.21, 18.06, 25.55, 32.41, 41.44, 44.42, 48.3, 52.1],
+            avg_payables: [17.55, 20.69, 27.05, 34.11, 42.15, 60.89, 73.5, 86.44, 86.29, 91.5, 95.8]
+        },
+        walmart: {
+            revenue: [620.0, 645.0, 670.0], cogs: [470.0, 485.0, 500.0], avg_inventory: [56.0, 57.0, 58.0],
+            avg_receivables: [8.5, 8.8, 9.0], avg_payables: [50.0, 52.0, 54.0]
+        },
+        alibaba: {
+            revenue: [128.0, 135.0, 142.0], cogs: [75.0, 78.0, 81.0], avg_inventory: [3.0, 2.5, 2.2],
+            avg_receivables: [10.5, 11.0, 11.5], avg_payables: [8.6, 20.0, 22.0]
+        }
+    };
+    
+    const cccData = {
+        years: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025 (P)'],
+        amazon: {
+            dio: [50.38, 44.29, 51.03, 51.53, 53.54, 47.82, 39.04, 42.09, 40.38, 37.97, 36.82],
+            dso: [21.28, 20.64, 20.05, 22.27, 23.50, 24.16, 25.18, 29.42, 28.21, 27.63, 26.97],
+            dpo: [89.40, 82.70, 88.20, 89.35, 92.83, 100.03, 98.51, 104.78, 97.85, 95.18, 91.85],
+            ccc: [-17.74, -17.77, -17.12, -15.55, -15.79, -28.05, -34.29, -33.27, -29.26, -29.58, -28.06]
+        },
+        walmart: { ccc: [10.80, 9.90, 8.75, 7.60, 5.40, 3.10, 2.30, 4.10, 2.90, 2.90, 2.50] },
+        alibaba: { ccc: [-10.20, -12.30, -15.10, -13.40, -11.50, -9.20, -10.30, -8.10, -7.40, -58.00, -60.00] }
+    };
+
+    
+    // Content for analysis text and modals
+    const financialStagesAnalysis = `
+        <div class="analysis-box p-6 rounded-xl">
+            <h3 class="text-2xl font-bold mb-4 text-primary">Phase 1: Get Big Fast (1997-2002)</h3>
+            <ul class="list-disc pl-5 space-y-3 text-secondary">
+                <li><strong class="text-primary">Trend:</strong> <strong>Explosive revenue growth</strong> from near-zero to nearly $4B, but accompanied by <strong>significant and deepening net losses</strong>, peaking at a loss of $1.4B in 2000.</li>
+                <li><strong class="text-primary">Peak/Trough:</strong> The stock price peaked during the <strong>dot-com bubble</strong> (~$5.39 year-end 1999) before crashing dramatically to ~$0.54 by year-end 2001.</li>
+                <li><strong class="text-primary">Cause:</strong> The strategy was pure <strong>market share acquisition</strong>. Amazon reinvested every dollar (and more) into technology, fulfillment centers, and marketing to build a dominant brand and scale, deliberately forgoing profitability. The 2001 crash was a market-wide tech correction that severely punished unprofitable companies.</li>
+            </ul>
+        </div>
+        <div class="analysis-box p-6 rounded-xl">
+            <h3 class="text-2xl font-bold mb-4 text-primary">Phase 2: Path to Profitability (2003-2014)</h3>
+            <ul class="list-disc pl-5 space-y-3 text-secondary">
+                <li><strong class="text-primary">Trend:</strong> Revenue growth continued its steep climb, but the key shift was achieving <strong>consistent (though thin) profitability</strong>. Net income fluctuated but remained positive for most of this era, proving the business model's viability.</li>
+                <li><strong class="text-primary">Peak/Trough:</strong> A notable trough was the <strong>minor net loss in 2012</strong> (-$39M), caused by investments in new Kindle devices and expansion. This demonstrated a continued willingness to sacrifice short-term profit for strategic goals.</li>
+                <li><strong class="text-primary">Cause:</strong> Focus shifted to <strong>operational efficiency</strong>, optimizing the now-massive fulfillment network. The 2006 launch of <strong>AWS</strong> marked the start of a critical diversification, though its financial impact was not yet the primary driver. The model was maturing.</li>
+            </ul>
+        </div>
+        <div class="analysis-box p-6 rounded-xl">
+            <h3 class="text-2xl font-bold mb-4 text-primary">Phase 3: The AWS Profit Engine (2015-2021)</h3>
+            <ul class="list-disc pl-5 space-y-3 text-secondary">
+                <li><strong class="text-primary">Trend:</strong> An inflection point in profitability. Net income began a <strong>meteoric ascent</strong>, growing from ~$600M in 2015 to over $33B in 2021. Revenue growth accelerated further.</li>
+                <li><strong class="text-primary">Peak/Trough:</strong> The entire phase represents a sustained peak in financial performance, with the stock price following suit, breaking past $160 by 2020.</li>
+                <li><strong class="text-primary">Cause:</strong> <strong>AWS became the primary profit driver</strong>. Its high-margin cloud services business subsidized the lower-margin retail operations, allowing for aggressive investment in logistics, Prime benefits, and new ventures, fueling a powerful <strong>flywheel effect</strong> across the entire company.</li>
+            </ul>
+        </div>
+        <div class="analysis-box p-6 rounded-xl">
+            <h3 class="text-2xl font-bold mb-4 text-primary">Phase 4: Post-Pandemic Realignment & AI Focus (2022-Present)</h3>
+             <ul class="list-disc pl-5 space-y-3 text-secondary">
+                <li><strong class="text-primary">Trend:</strong> Revenue growth moderated from pandemic highs but remains strong. A <strong>significant net loss in 2022</strong> was followed by a swift return to robust profitability in 2023 and 2024.</li>
+                <li><strong class="text-primary">Peak/Trough:</strong> The 2022 net loss of -$2.7B stands out as a major trough, primarily driven by a write-down on its <strong>Rivian investment</strong> and soaring operational costs from over-expansion during the pandemic.</li>
+                <li><strong class="text-primary">Cause:</strong> This phase is defined by <strong>cost-cutting, logistics optimization</strong>, and a massive strategic pivot towards <strong>Generative AI</strong>. The strong profit recovery in 2023-2024 shows the success of these efficiency measures, while massive capital expenditure is being funneled into AWS to capture the AI boom.</li>
+            </ul>
+        </div>
+    `;
+
+    const financialsQuarterlyAnalysis = `
+        <div class="analysis-box p-6 rounded-xl">
+            <h3 class="text-2xl font-bold mb-4 text-primary">Quarterly Performance & Forward Look</h3>
+            <ul class="list-disc pl-5 space-y-3 text-secondary">
+                <li><strong class="text-primary">Revenue Trend:</strong> Shows a clear <strong>seasonal pattern</strong> with Q4 being the strongest due to holiday sales. Overall year-over-year growth remains healthy, with projections for 2025 indicating continued momentum.</li>
+                <li><strong class="text-primary">Net Income Trend:</strong> <strong>Profitability has stabilized</strong> at a high level throughout 2024 and is projected to continue growing into 2025. This reflects the <strong>successful cost controls</strong> implemented after 2022 and the continued strength of high-margin businesses like AWS and Advertising.</li>
+                <li><strong class="text-primary">Stock Performance:</strong> The stock price reflects <strong>strong investor confidence</strong>, showing a steady upward trend through 2024 and into 2025, driven by the powerful combination of renewed profitability and the <strong>strategic positioning in the high-growth AI sector</strong>.</li>
+            </ul>
+        </div>
+    `;
+    
+    const modalAnalysisContent = {
+        'trend-analysis': {
+            title: 'General Trend Analysis (2005-2025)',
+            content: `
+                <h4 class="text-xl font-bold mb-2">Key Strategic Shifts</h4>
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Capital Expenditure (CapEx):</strong> The chart reveals a <strong>dramatic pivot</strong>. Pre-2020, CapEx was dominated by building out the physical retail logistics network. Post-2020, the majority of capital is now <strong>directed towards AWS infrastructure</strong>. This is a clear bet that future growth and value creation will come from the <strong>cloud and AI</strong>, not just e-commerce.</li>
+                    <li><strong>Revenue Mix:</strong> The company is evolving from a <strong>low-margin retailer into a high-margin tech conglomerate</strong>. While Retail remains the largest revenue source, its percentage contribution is steadily declining. AWS and Advertising, with their significantly higher operating margins, are growing much faster and are now the primary drivers of Amazon's profitability. This <strong>diversification makes the business far more resilient</strong> and profitable.</li>
+                </ul>
+                <h4 class="text-xl font-bold mt-6 mb-2">Implications</h4>
+                <p>Amazon is using the cash flow from its mature retail business to fund its expansion into more profitable sectors. Investors now value Amazon less as a retailer and more as a <strong>leading cloud provider</strong>, a major digital advertising player, and a key contender in the race for <strong>AI dominance</strong>. The financial profile of the company in 2025 is fundamentally different and stronger than it was in 2015.</p>
+            `
+        }
+    };
+
+    const deepDiveContent = {
+        'innovation-ai': { 
+            title: 'Deep Dive: AI & Machine Learning', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">Core Business Integration</h4>
+                <p>AI is not a separate division; it's the <strong>intelligence layer</strong> woven into every aspect of Amazon's operations.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Personalization Engine:</strong> The product recommendation system is one of the oldest and most successful applications of commercial machine learning, responsible for a <strong>significant percentage of e-commerce sales</strong>.</li>
+                    <li><strong>Fulfillment and Logistics:</strong> AI optimizes every step of the supply chain, from forecasting demand to calculating the most efficient <strong>pick-and-pack routes</strong> for warehouse robotics.</li>
+                    <li><strong>Search & Alexa:</strong> <strong>Natural Language Processing (NLP)</strong> powers the A9 search algorithm and is the core technology behind the Alexa voice assistant, which fields <strong>billions of interactions per week</strong>.</li>
+                </ul>
+            ` 
+        },
+        'innovation-robotics': { 
+            title: 'Deep Dive: Robotics & Automation', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">A Fleet of Purpose-Built Machines</h4>
+                <p>Amazon Robotics has deployed over <strong>750,000 mobile robots</strong> to automate and augment the work of its fulfillment center employees.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Drive Units:</strong> The original Kiva robots that <strong>autonomously move entire shelves</strong> of products to stationary human pickers, <strong>drastically reducing walking time</strong>.</li>
+                    <li><strong>Proteus & Cardinal:</strong> Newer generations of autonomous robots. Proteus can navigate freely among employees, while Cardinal is a <strong>robotic arm capable of picking and sorting</strong> individual packages.</li>
+                    <li><strong>Sparrow:</strong> An advanced robotic arm that uses <strong>computer vision and AI</strong> to identify and handle millions of individual items from inventory bins.</li>
+                </ul>
+            ` 
+        },
+        'innovation-aws': { 
+            title: 'Deep Dive: AWS & Serverless', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">The Foundation of Modern Cloud</h4>
+                <p>AWS remains the <strong>undisputed market leader</strong> in cloud infrastructure, pioneering services that have become industry standards.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Compute & Storage:</strong> Core services like EC2 and S3 created the <strong>Infrastructure-as-a-Service (IaaS)</strong> market.</li>
+                    <li><strong>Serverless Computing:</strong> <strong>AWS Lambda</strong> popularized serverless architecture, allowing developers to run code without provisioning or managing servers, paying only for the compute time consumed.</li>
+                    <li><strong>Custom Silicon:</strong> Development of custom chips like <strong>Graviton (CPUs), Trainium, and Inferentia (for ML)</strong> provides better performance at a lower cost for AWS customers.</li>
+                </ul>
+            ` 
+        },
+        'innovation-delivery': { 
+            title: 'Deep Dive: Prime Air & Last-Mile', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">Owning the Entire Journey</h4>
+                <p>Amazon is building one of the <strong>largest logistics and transportation networks</strong> in the world to control the customer experience from click to delivery.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Amazon Air:</strong> A cargo airline with a fleet of <strong>over 100 aircraft</strong>, reducing reliance on third-party carriers like FedEx and UPS.</li>
+                    <li><strong>Last-Mile Delivery:</strong> The <strong>Delivery Service Partner (DSP)</strong> program has created a network of small businesses that operate the familiar blue Amazon delivery vans.</li>
+                    <li><strong>Prime Air Drones:</strong> A long-term project focused on <strong>30-minute delivery</strong> for small, lightweight packages, now operational in select cities.</li>
+                </ul>
+            ` 
+        },
+        'innovation-genai': { 
+            title: 'Deep Dive: Generative AI', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">A Three-Layer Strategy</h4>
+                <p>Amazon is aggressively investing across the entire Generative AI stack to capture what it sees as the next major wave of technology.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Layer 1 (Infrastructure):</strong> Providing the most powerful and cost-effective cloud infrastructure for others to train and run their own LLMs, using <strong>custom AWS silicon</strong>.</li>
+                    <li><strong>Layer 2 (Tools & Platforms):</strong> With <strong>Amazon Bedrock</strong>, AWS offers easy access to leading foundation models from partners and Amazon's own <strong>Titan</strong> family of models.</li>
+                    <li><strong>Layer 3 (Applications):</strong> Integrating GenAI directly into its own products, from a more conversational Alexa to <strong>AI-powered code generation</strong> with CodeWhisperer.</li>
+                </ul>
+            ` 
+        },
+        'innovation-trends': { 
+            title: 'Deep Dive: Trend: 2025-2026', 
+            content: `
+                <h4 class="text-xl font-bold mb-2">Future Growth Vectors</h4>
+                <p>Beyond optimizing its core businesses, Amazon is planting seeds in several massive, high-growth sectors.</p>
+                <ul class="list-disc pl-5 space-y-2 mt-4">
+                    <li><strong>Healthcare:</strong> A multi-pronged approach combining <strong>Amazon Pharmacy</strong>, <strong>One Medical</strong> (primary care), and <strong>Amazon Clinic</strong> (virtual healthcare).</li>
+                    <li><strong>Project Kuiper:</strong> A planned constellation of <strong>over 3,000 low Earth orbit satellites</strong> to provide global broadband internet service, competing with SpaceX's Starlink.</li>
+                    <li><strong>Physical Retail:</strong> Continued experimentation with checkout-free "<strong>Just Walk Out</strong>" technology in Amazon Go and Amazon Fresh stores.</li>
+                    <li><strong>International Expansion:</strong> Deepening its presence in high-growth markets like <strong>India and Latin America</strong>.</li>
+                </ul>
+            `
+        }
+    };
+    
+    // --- MODAL HANDLING ---
+    const chartModal = document.getElementById('chartModal');
+    const modalContent = document.getElementById('modal-content');
+    const modalTitle = document.getElementById('modal-title');
+    const modalAnalysisDiv = document.getElementById('modal-analysis-content');
+    
+    const deepDiveModal = document.getElementById('deepDiveModal');
+    const deepDiveModalTitle = document.getElementById('deepDiveModalTitle');
+    const deepDiveModalContent = document.getElementById('deepDiveModalContent');
+    
+    const retailDeepDiveModal = document.getElementById('retailDeepDiveModal');
+    
+    function openModal(modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); setTimeout(() => modal.firstElementChild.classList.add('scale-100'), 50); }
+    function closeModal(modal) { modal.firstElementChild.classList.remove('scale-100'); setTimeout(() => modal.classList.add('hidden'), 300); }
+    
+    document.getElementById('closeChartModalBtn').addEventListener('click', () => closeModal(chartModal));
+    document.getElementById('closeDeepDiveModalBtn').addEventListener('click', () => closeModal(deepDiveModal));
+    document.getElementById('closeRetailDeepDiveModalBtn').addEventListener('click', () => closeModal(retailDeepDiveModal));
+    
+    // Open innovation deep dive modals
+    document.querySelectorAll('[data-modal-target]').forEach(card => {
+        card.addEventListener('click', () => {
+            const targetId = card.getAttribute('data-modal-target');
+            const content = deepDiveContent[targetId];
+            if (content) {
+                deepDiveModalTitle.textContent = content.title;
+                deepDiveModalContent.innerHTML = content.content;
+                openModal(deepDiveModal);
+            }
+        });
+    });
+
+    // Open trend analysis modal
+    document.getElementById('viewTrendAnalysisBtn').addEventListener('click', () => {
+        const content = modalAnalysisContent['trend-analysis'];
+        deepDiveModalTitle.textContent = content.title;
+        deepDiveModalContent.innerHTML = content.content;
+        openModal(deepDiveModal);
+    });
+
+    document.getElementById('viewRetailDeepDiveBtn').addEventListener('click', () => {
+        const contentDiv = document.getElementById('retailDeepDiveModalContent');
+        contentDiv.innerHTML = '<div class="chart-container h-96"><canvas id="retailMixChartCanvas"></canvas></div><p class="mt-6 text-secondary">This chart breaks down Amazon\'s retail-related revenue streams, showing the growing importance of third-party seller services (like commissions and fulfillment fees) and subscription fees (primarily Amazon Prime). While online stores are the foundation, the high-margin service components are becoming increasingly significant contributors to the retail segment\'s overall profitability.</p>';
+        openModal(retailDeepDiveModal);
+        createRetailDeepDiveChart(document.getElementById('retailMixChartCanvas').getContext('2d'));
+    });
+
+    // --- CHARTING LOGIC ---
+    let capexChart, revenueMixChart, retailDeepDiveChart, revenueChart, netIncomeChart, stockPriceChart, cccChart, modalChart;
+    let currentFinancialView = 'long';
+    let isCCCComparing = false;
+    
+    function setChartDefaults(theme) {
+        const isLight = theme === 'light';
+        Chart.defaults.font.family = "'Manrope', sans-serif";
+        Chart.defaults.font.weight = '500';
+        Chart.defaults.color = isLight ? '#1E293B' : '#F8FAFC'; // Primary text
+        
+        Chart.defaults.scale.ticks.color = isLight ? '#475569' : '#94A3B8'; // Secondary text
+        Chart.defaults.scale.grid.color = isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)';
+        
+        Chart.defaults.plugins.legend.labels.color = isLight ? '#1E293B' : '#F8FAFC';
+        Chart.defaults.plugins.tooltip.backgroundColor = isLight ? '#FFFFFF' : '#0F172A';
+        Chart.defaults.plugins.tooltip.titleColor = isLight ? '#1E293B' : '#F8FAFC';
+        Chart.defaults.plugins.tooltip.bodyColor = isLight ? '#475569' : '#CBD5E1';
+        Chart.defaults.plugins.tooltip.borderColor = isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.2)';
+    }
+
+    const baseChartOptions = {
+        responsive: true, maintainAspectRatio: false,
+        scales: { 
+            y: { beginAtZero: false, grid: { display: true } }, 
+            x: { grid: { display: false } } 
+        },
+        plugins: { 
+            tooltip: { 
+                titleFont: { weight: 'bold' },
+                borderWidth: 1
+            } 
+        }
+    };
+
+    function createStackedColumnCharts() {
+        if(capexChart) capexChart.destroy();
+        if(revenueMixChart) revenueMixChart.destroy();
+
+        const stackedColumnOptions = {
+            ...baseChartOptions,
+            scales: {
+                x: { ...baseChartOptions.scales.x, stacked: true },
+                y: { ...baseChartOptions.scales.y, stacked: true, min: 0, max: 100, ticks: { callback: (value) => value + '%' } }
+            },
+            plugins: {
+                ...baseChartOptions.plugins,
+                tooltip: { ...baseChartOptions.plugins.tooltip, callbacks: {
+                    label: function(context) { return `${context.dataset.label}: ${context.raw.toFixed(1)}%`; }
+                }}
+            }
+        };
+
+        capexChart = new Chart(document.getElementById('capexTrendChart').getContext('2d'), { type: 'bar', data: { labels: ['FY 2022', 'FY 2023', 'FY 2024(F)', 'FY 2025(F)'], datasets: [ { label: 'AWS Infrastructure', data: [42, 52, 58, 62], backgroundColor: '#f97316' }, { label: 'Fulfillment & Logistics', data: [48, 38, 32, 28], backgroundColor: '#3b82f6' }, { label: 'Corporate & Other', data: [10, 10, 10, 10], backgroundColor: '#8b5cf6' } ] }, options: stackedColumnOptions });
+        revenueMixChart = new Chart(document.getElementById('revenueMixChart').getContext('2d'), { type: 'bar', data: { labels: ['2005', '2010', '2015', '2020', '2025(F)'], datasets: [ { label: 'Retail', data: [100, 98.5, 91.6, 82.7, 72.5], backgroundColor: '#4f46e5' }, { label: 'AWS', data: [0, 1.5, 7.4, 11.7, 17.9], backgroundColor: '#f97316' }, { label: 'Advertising', data: [0, 0, 1.0, 5.6, 9.6], backgroundColor: '#10b981' } ] }, options: stackedColumnOptions });
+    }
+    
+    function createRetailDeepDiveChart(ctx) {
+        if(retailDeepDiveChart) retailDeepDiveChart.destroy();
+        retailDeepDiveChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['2018', '2020', '2022', '2024(F)'],
+                datasets: [
+                    { label: 'Online Stores', data: [52.8, 51.3, 43.4, 39.8], backgroundColor: '#2563eb' },
+                    { label: '3rd Party Seller Services', data: [17.5, 21.3, 23.2, 25.1], backgroundColor: '#ea580c' },
+                    { label: 'Physical Stores', data: [7.3, 6.5, 3.7, 3.2], backgroundColor: '#16a34a' },
+                    { label: 'Subscription Services', data: [5.9, 6.5, 6.7, 7.3], backgroundColor: '#9333ea' },
+                ]
+            },
+            options: {
+                ...baseChartOptions,
+                scales: {
+                    x: { ...baseChartOptions.scales.x, stacked: true },
+                    y: { ...baseChartOptions.scales.y, stacked: true, min: 0, max: 100, ticks: { callback: (value) => value + '%' } }
+                },
+                 plugins: {
+                    ...baseChartOptions.plugins,
+                    tooltip: { ...baseChartOptions.plugins.tooltip, callbacks: {
+                        label: function(context) { return `${context.dataset.label}: ${context.raw.toFixed(1)}%`; }
+                    }}
+                }
+            }
+        });
+    }
+
+    function renderFinancialsCharts() {
+        if (revenueChart) revenueChart.destroy();
+        if (netIncomeChart) netIncomeChart.destroy();
+        if (stockPriceChart) stockPriceChart.destroy();
+        
+        const data = currentFinancialView === 'long' ? financialsData : financialsQuarterlyData;
+        const isLongTerm = currentFinancialView === 'long';
+        
+        const commonXAxisOptions = { ...baseChartOptions.scales.x, ticks: { autoSkip: true, maxTicksLimit: isLongTerm ? 7 : 12 } };
+        const commonPlugins = { ...baseChartOptions.plugins, annotation: { annotations: isLongTerm ? {
+            dotComBubble: { type: 'box', xMin: '1999', xMax: '2001', backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.5)', borderWidth:1, label: { content: 'Dot-com Bubble', display: true, position: 'start', color: 'rgba(239, 68, 68, 0.8)' } },
+            awsEra: { type: 'box', xMin: '2015', xMax: '2021', backgroundColor: 'rgba(255, 153, 0, 0.1)', borderColor: 'rgba(255, 153, 0, 0.5)', borderWidth:1, label: { content: 'AWS Era', display: true, position: 'start', color: 'rgba(255, 153, 0, 0.8)' } },
+            realignment: { type: 'box', xMin: '2022', xMax: '2025(P)', backgroundColor: 'rgba(56, 189, 248, 0.1)', borderColor: 'rgba(56, 189, 248, 0.5)', borderWidth:1, label: { content: 'AI Focus', display: true, position: 'start', color: 'rgba(56, 189, 248, 0.8)' } }
+        } : {} } };
+
+        revenueChart = new Chart(document.getElementById('revenueChart').getContext('2d'), { type: 'line', data: { labels: data.years || data.quarters, datasets: [{ label: 'Total Revenue', data: data.revenue, backgroundColor: 'rgba(255, 153, 0, 0.4)', borderColor: 'rgba(255, 153, 0, 1)', borderWidth: 2, fill: 'start', tension: 0.4, pointRadius: 0 }] }, options: { ...baseChartOptions, scales: { x: commonXAxisOptions, y: { ...baseChartOptions.scales.y, title: { display: true, text: 'Billions USD' } } }, plugins: commonPlugins } });
+        netIncomeChart = new Chart(document.getElementById('netIncomeChart').getContext('2d'), { type: 'bar', data: { labels: data.years || data.quarters, datasets: [{ label: 'Net Income', data: data.netIncome, backgroundColor: data.netIncome.map(v => v < 0 ? 'rgba(239, 68, 68, 0.7)' : (document.body.classList.contains('light-mode') ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255, 0.7)')), borderColor: data.netIncome.map(v => v < 0 ? 'rgba(239, 68, 68, 1)' : (document.body.classList.contains('light-mode') ? 'rgba(30, 41, 59, 1)' : 'rgba(255, 255, 255, 1)')), borderWidth: 1 }] }, options: { ...baseChartOptions, scales: { x: commonXAxisOptions, y: { ...baseChartOptions.scales.y, beginAtZero: false, title: { display: true, text: 'Billions USD' } } }, plugins: commonPlugins } });
+        stockPriceChart = new Chart(document.getElementById('stockPriceChart').getContext('2d'), { type: 'line', data: { labels: data.years || data.quarters, datasets: [{ label: 'Stock Price (Year End)', data: data.stockPrice, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.2)', borderWidth: 2, fill: 'start', tension: 0.4, pointRadius: 0, spanGaps: true }] }, options: { ...baseChartOptions, scales: { x: commonXAxisOptions, y: { ...baseChartOptions.scales.y, title: { display: true, text: 'USD' } } }, plugins: commonPlugins } });
+    }
+    
+    function createCCCChart() {
+        if(cccChart) cccChart.destroy();
+        
+        let datasets;
+        let chartType = 'line'; // Default to line
+        let chartOptions = { ...baseChartOptions,
+            scales: { y: { title: { display: true, text: 'Days' } } },
+            onClick: (event, elements) => {
+                // This handler now ONLY shows the small analysis box on marker click in the Amazon-only view.
+                // The main modal is now triggered by double-clicking the buttons.
+                const isMarkerClick = elements.length > 0;
+                if (isMarkerClick && !isCCCComparing) {
+                    const index = elements[0].index;
+                    const year = cccData.years[index];
+                    const analysisBox = document.getElementById('ccc-analysis-box');
+                    analysisBox.innerHTML = `
+                        <h4 class="font-bold text-lg text-primary">${year} Analysis (Amazon)</h4>
+                        <p class="text-secondary mt-2">In ${year}, Amazon collected from customers in <strong>${cccData.amazon.dso[index].toFixed(2)}</strong> days, held inventory for <strong>${cccData.amazon.dio[index].toFixed(2)}</strong> days, but paid its own suppliers in <strong>${cccData.amazon.dpo[index].toFixed(2)}</strong> days. This resulted in a cash conversion cycle of <strong>${cccData.amazon.ccc[index].toFixed(2)}</strong> days.</p>
+                    `;
+                    analysisBox.classList.remove('hidden');
+                }
+            }
+        };
+
+        if (isCCCComparing) {
+            datasets = [
+                { label: 'Amazon CCC', data: cccData.amazon.ccc, borderColor: '#FF9900', backgroundColor: '#FF9900', tension: 0.3 },
+                { label: 'Walmart CCC', data: cccData.walmart.ccc, borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3 },
+                { label: 'Alibaba CCC', data: cccData.alibaba.ccc, borderColor: '#ef4444', backgroundColor: '#ef4444', tension: 0.3 }
+            ];
+        } else {
+            chartType = 'bar';
+            datasets = [
+                {
+                    label: 'DIO (Inventory)',
+                    data: cccData.amazon.dio,
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    order: 2
+                },
+                {
+                    label: 'DSO (Receivables)',
+                    data: cccData.amazon.dso,
+                    backgroundColor: 'rgba(168, 85, 247, 0.7)',
+                    order: 2
+                },
+                {
+                    label: 'DPO (Payables)',
+                    data: cccData.amazon.dpo.map(v => -v),
+                    backgroundColor: 'rgba(249, 115, 22, 0.7)',
+                    order: 2
+                },
+                {
+                    label: 'Resulting CCC',
+                    data: cccData.amazon.ccc,
+                    type: 'line',
+                    borderColor: '#FF9900',
+                    backgroundColor: 'transparent',
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#FF9900',
+                    pointHoverRadius: 8,
+                    tension: 0.3,
+                    order: 1 // Drawn on top
+                }
+            ];
+            chartOptions.scales.x = { stacked: true };
+            chartOptions.scales.y = { ...chartOptions.scales.y, stacked: true };
+            chartOptions.interaction = { mode: 'index', intersect: false };
+        }
+
+        const config = {
+            type: chartType,
+            data: { labels: cccData.years, datasets: datasets },
+            options: chartOptions
+        };
+        cccChart = new Chart(document.getElementById('cccChart').getContext('2d'), config);
+    }
+    
+    function buildAmazonCCCTableAndChart() {
+        if(modalChart) modalChart.destroy();
+        const modalChartCanvasElement = document.getElementById('modalChartCanvas');
+        modalChartCanvasElement.style.display = 'block';
+
+        modalTitle.textContent = 'Cash Conversion Cycle (CCC) Breakdown';
+        
+        let contentHtml = `
+            <div class="analysis-box p-6 rounded-lg mb-8">
+                 <h4 class="text-xl font-bold mb-4 text-primary">Calculation Formulas</h4>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-secondary">
+                    <p><strong>DIO</strong> = (Avg. Inventory / COGS) * 365</p>
+                    <p><strong>DSO</strong> = (Avg. Receivables / Revenue) * 365</p>
+                    <p><strong>DPO</strong> = (Avg. Payables / COGS) * 365</p>
+                    <p class="font-bold text-primary"><strong>CCC = DIO + DSO - DPO</strong></p>
+                 </div>
+            </div>
+            <p>This table provides the raw financial data (in Billions USD) and the resulting calculated cycle times (in Days) used to determine Amazon's CCC. Raw data is sourced from Amazon's 10-K SEC filings.</p>
+            <div class="data-table-wrapper mt-6">
+                <table class="data-table">
+                    <thead><tr><th>Metric</th>${cccData.years.map(y => `<th>${y}</th>`).join('')}</tr></thead>
+                    <tbody>
+                        <tr><td class="text-primary font-bold" colspan="12">Raw Data (in Billions USD)</td></tr>
+                        <tr><td>Revenue (Sales)</td>${cccRawData.amazon.revenue.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Cost of Goods Sold (COGS)</td>${cccRawData.amazon.cogs.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Avg. Inventory</td>${cccRawData.amazon.avg_inventory.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Avg. Receivables</td>${cccRawData.amazon.avg_receivables.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Avg. Payables</td>${cccRawData.amazon.avg_payables.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td class="text-primary font-bold" colspan="12">Calculated Cycle (in Days)</td></tr>
+                        <tr><td>Days Inventory Outstanding (DIO)</td>${cccData.amazon.dio.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Days Sales Outstanding (DSO)</td>${cccData.amazon.dso.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr><td>Days Payable Outstanding (DPO)</td>${cccData.amazon.dpo.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                        <tr class="font-bold border-t-2 border-primary"><td class="text-primary">Cash Conversion Cycle (CCC)</td>${cccData.amazon.ccc.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                    </tbody>
+                </table>
+            </div>
+            <h4 class="text-xl font-bold mt-8 mb-4">Analysis of the Trend</h4>
+            <p>The <strong>consistent increase in DPO</strong> (paying suppliers slower) while keeping DIO (holding inventory) and DSO (collecting from customers) relatively stable is the primary driver of the increasingly negative CCC. This operational mastery essentially transforms its suppliers into a source of <strong>short-term, interest-free financing</strong> for its own growth and operations. The more negative the CCC becomes, the more cash Amazon has on hand to invest in AWS, logistics, and new ventures before it has to pay for the goods it sells.</p>`;
+        
+        modalAnalysisDiv.innerHTML = contentHtml;
+
+        const modalChartCanvas = modalChartCanvasElement.getContext('2d');
+        modalChart = new Chart(modalChartCanvas, { 
+            type: 'bar', 
+            data: { 
+                labels: cccData.years, 
+                datasets: [ 
+                    { label: 'DIO (Inventory)', data: cccData.amazon.dio, backgroundColor: '#3b82f6', order: 2 }, 
+                    { label: 'DSO (Receivables)', data: cccData.amazon.dso, backgroundColor: '#a855f7', order: 2 }, 
+                    { label: 'DPO (Payables)', data: cccData.amazon.dpo.map(v => -v), backgroundColor: '#f97316', order: 2 }, 
+                    { 
+                        label: 'Resulting CCC', 
+                        data: cccData.amazon.ccc, 
+                        type: 'line', 
+                        borderColor: document.body.classList.contains('light-mode') ? '#0F172A' : '#F8FAFC', 
+                        backgroundColor: 'transparent', 
+                        borderWidth: 3, 
+                        pointRadius: 4, 
+                        pointBackgroundColor: '#FF9900',
+                        order: 1 // This ensures the line is drawn on top.
+                    } 
+                ] 
+            }, 
+            options: { 
+                ...baseChartOptions, 
+                interaction: { mode: 'index', intersect: false }, 
+                scales: { 
+                    x: { stacked: true }, 
+                    y: { stacked: true, title: { display: true, text: 'Days' } } 
+                } 
+            } 
+        });
+    }
+
+    function buildCompetitorCCCTable() {
+        if(modalChart) modalChart.destroy();
+        const modalChartCanvasElement = document.getElementById('modalChartCanvas');
+        modalChartCanvasElement.style.display = 'none';
+        modalTitle.textContent = 'Competitor CCC Raw Data (2023-2025)';
+        
+        const years = ['2023', '2024', '2025 (P)'];
+        const amazonData = {
+            dio: cccData.amazon.dio.slice(-3), dso: cccData.amazon.dso.slice(-3),
+            dpo: cccData.amazon.dpo.slice(-3), ccc: cccData.amazon.ccc.slice(-3),
+            revenue: cccRawData.amazon.revenue.slice(-3), cogs: cccRawData.amazon.cogs.slice(-3),
+            avg_inventory: cccRawData.amazon.avg_inventory.slice(-3), 
+            avg_receivables: cccRawData.amazon.avg_receivables.slice(-3),
+            avg_payables: cccRawData.amazon.avg_payables.slice(-3)
+        };
+
+        const competitorTable = (name, data, cccMetrics) => {
+            let html = `<h4 class="text-xl font-bold mt-8 mb-2 section-title">${name}</h4>
+            <div class="data-table-wrapper"><table class="data-table !min-w-[600px]">
+                <thead><tr><th>Metric</th><th>${years[0]}</th><th>${years[1]}</th><th>${years[2]}</th></tr></thead>
+                <tbody>
+                    <tr><td class="text-primary font-bold" colspan="4">Raw Data (in Billions USD)</td></tr>
+                    <tr><td>Revenue (Sales)</td>${data.revenue.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>Cost of Goods Sold (COGS)</td>${data.cogs.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>Avg. Inventory</td>${data.avg_inventory.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>Avg. Receivables</td>${data.avg_receivables.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>Avg. Payables</td>${data.avg_payables.map(d => `<td>$${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td class="text-primary font-bold" colspan="4">Calculated Cycle (in Days)</td></tr>
+                    <tr><td>DIO</td>${cccMetrics.dio.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>DSO</td>${cccMetrics.dso.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr><td>DPO</td>${cccMetrics.dpo.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                    <tr class="font-bold border-t-2 border-primary"><td class="text-primary">CCC</td>${cccMetrics.ccc.map(d => `<td>${d.toFixed(2)}</td>`).join('')}</tr>
+                </tbody></table></div>`;
+            return html;
+        };
+
+        // Calculate metrics for competitors
+        const walmartMetrics = {
+            dio: cccRawData.walmart.avg_inventory.map((inv, i) => (inv / cccRawData.walmart.cogs[i]) * 365),
+            dso: cccRawData.walmart.avg_receivables.map((rec, i) => (rec / cccRawData.walmart.revenue[i]) * 365),
+            dpo: cccRawData.walmart.avg_payables.map((pay, i) => (pay / cccRawData.walmart.cogs[i]) * 365),
+        };
+        walmartMetrics.ccc = walmartMetrics.dio.map((dio, i) => dio + walmartMetrics.dso[i] - walmartMetrics.dpo[i]);
+
+        const alibabaMetrics = {
+            dio: cccRawData.alibaba.avg_inventory.map((inv, i) => (inv / cccRawData.alibaba.cogs[i]) * 365),
+            dso: cccRawData.alibaba.avg_receivables.map((rec, i) => (rec / cccRawData.alibaba.revenue[i]) * 365),
+            dpo: cccRawData.alibaba.avg_payables.map((pay, i) => (pay / cccRawData.alibaba.cogs[i]) * 365),
+        };
+        alibabaMetrics.ccc = alibabaMetrics.dio.map((dio, i) => dio + alibabaMetrics.dso[i] - alibabaMetrics.dpo[i]);
+
+        let fullHtml = competitorTable('Amazon', amazonData, {dio: amazonData.dio, dso: amazonData.dso, dpo: amazonData.dpo, ccc: amazonData.ccc});
+        fullHtml += competitorTable('Walmart', cccRawData.walmart, walmartMetrics);
+        fullHtml += competitorTable('Alibaba', cccRawData.alibaba, alibabaMetrics);
+
+        modalAnalysisDiv.innerHTML = fullHtml;
+    }
+
+    // --- Event Listeners & Initial Calls ---
+    document.getElementById('showFullHistoryBtn').addEventListener('click', () => { 
+        currentFinancialView = 'long'; 
+        document.getElementById('financials-analysis-box').innerHTML = financialStagesAnalysis; 
+        renderFinancialsCharts();
+        document.getElementById('showFullHistoryBtn').classList.add('active');
+        document.getElementById('showQuarterlyBtn').classList.remove('active');
+    });
+    document.getElementById('showQuarterlyBtn').addEventListener('click', () => { 
+        currentFinancialView = 'quarterly'; 
+        document.getElementById('financials-analysis-box').innerHTML = financialsQuarterlyAnalysis; 
+        renderFinancialsCharts(); 
+        document.getElementById('showQuarterlyBtn').classList.add('active');
+        document.getElementById('showFullHistoryBtn').classList.remove('active');
+    });
+    
+    const showAmazonCCCBtn = document.getElementById('showAmazonCCCBtn');
+    const showCompetitorCCCBtn = document.getElementById('showCompetitorCCCBtn');
+
+    showAmazonCCCBtn.addEventListener('click', () => { 
+        isCCCComparing = false; 
+        createCCCChart(); 
+        document.getElementById('ccc-comparison-analysis-box').classList.add('hidden');
+        document.getElementById('ccc-analysis-box').classList.add('hidden');
+        showAmazonCCCBtn.classList.add('active');
+        showCompetitorCCCBtn.classList.remove('active');
+    });
+    showAmazonCCCBtn.addEventListener('dblclick', () => {
+        buildAmazonCCCTableAndChart();
+        openModal(chartModal);
+    });
+
+    showCompetitorCCCBtn.addEventListener('click', () => { 
+        isCCCComparing = true; 
+        createCCCChart(); 
+        document.getElementById('ccc-comparison-analysis-box').classList.remove('hidden');
+        document.getElementById('ccc-analysis-box').classList.add('hidden');
+        showCompetitorCCCBtn.classList.add('active');
+        showAmazonCCCBtn.classList.remove('active');
+    });
+    showCompetitorCCCBtn.addEventListener('dblclick', () => {
+        buildCompetitorCCCTable();
+        openModal(chartModal);
+    });
+
+
+    // Global function to re-render all charts
+    function renderAllCharts() {
+        createStackedColumnCharts();
+        renderFinancialsCharts();
+        createCCCChart();
+    }
+    
+    // Initial call to set up the page
+    document.getElementById('financials-analysis-box').innerHTML = financialStagesAnalysis; // Set initial analysis text
+    applyTheme(currentTheme); // This will also call renderAllCharts
+});
+</script>
+</body>
+</html>
+
